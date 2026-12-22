@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c1218">
+  <title>Tripora — Plan. Ride. Split.</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <header>
+    <div class="logo">🏍️</div>
+    <div class="brand"><h1>Tripora</h1><p>Plan together · Ride together · Split fairly</p></div>
+    <span id="connection" class="pill">Offline / Not joined</span>
+    <button id="adminOpenBtn" class="theme-toggle" type="button" aria-label="Open admin">⚙</button><button id="themeBtn" class="theme-toggle" type="button" aria-label="Switch theme">☀️</button>
+  </header>
+
+  <main>
+    <section class="panel setup-panel" id="setup">
+      <div class="eyebrow">PLAN · EXPLORE · SHARE</div>
+      <h2>Your next trip starts here</h2>
+      <p class="home-desc">Create a trip, invite your people, plan the route, track the group and split every shared expense in one simple place.</p>
+      <div class="home-feature-row"><span>🗺️ Route planning</span><span>👥 Group tracking</span><span>₹ Expense split</span></div>
+      <h3 class="setup-subtitle">Create or join your trip</h3>
+      <label>Your name<input id="name" maxlength="30" placeholder="e.g. Rahul" autocomplete="name"></label>
+      <label>Trip / group code<input id="group" maxlength="20" placeholder="e.g. SUNDAYRIDE" autocapitalize="characters"></label>
+      <label>Trip name <span class="optional">(Leader fills this)</span><input id="tripName" maxlength="50" placeholder="e.g. Lonavala Weekend Escape"></label>
+      <label>Trip description <span class="optional">(optional)</span><textarea id="tripDescription" maxlength="240" rows="2" placeholder="What is the plan? Dates, stops or notes for everyone…"></textarea></label>
+      <div class="profile-grid">
+        <label>Age <span class="optional">(optional)</span><input id="age" type="number" inputmode="numeric" min="16" max="99" placeholder="e.g. 25"></label>
+        <label>Blood group <span class="optional">(optional)</span>
+          <select id="bloodGroup"><option value="">Prefer not to say</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+        </label>
+      </div>
+      <label>Bike / Vehicle <span class="optional">(optional)</span><input id="bike" maxlength="40" placeholder="e.g. Royal Enfield Classic 350"></label>
+      <p class="privacy-note">Only share details you are comfortable sharing. Age and blood group are optional.</p>
+      <div class="actions"><button id="createBtn">Create ride <span>↗</span></button><button id="joinBtn" class="secondary">Join ride</button></div>
+      <p class="hint">The Leader creates a unique code and shares it privately with the group.</p>
+      <p id="restoreHint" class="restore-hint hidden">Checking your previous ride session…</p>
+    </section>
+
+    <section class="panel hidden" id="ridePanel">
+      <div class="ride-heading">
+        <div><div class="eyebrow">LIVE GROUP SESSION</div><h2 id="rideTitle">Your ride</h2><p id="roleText"></p></div>
+        <div class="heading-actions"><button id="shareBtn" class="secondary small">↗ Share</button><button id="leaveBtn" class="secondary small">Leave</button></div>
+      </div>
+      <div id="alertBox" class="alert hidden" role="status"></div>
+      <div id="tripBanner" class="trip-banner"><div class="eyebrow">YOUR GROUP TRIP</div><strong id="sharedTripName">Group trip</strong><p id="sharedTripDescription">Plan the route, stay connected and track shared spending.</p></div>
+      <nav class="app-tabs" aria-label="Main sections"><button type="button" class="app-tab active" data-tab="ride">🏍️ Ride</button><button type="button" class="app-tab" data-tab="budget">₹ Trip & Budget</button></nav>
+      <section id="rideTab" class="tab-content">
+      <div class="stats">
+        <div><span id="riderCount">0</span><small>Riders online</small></div>
+        <div><span id="leaderDistance">—</span><small>From Leader</small></div>
+        <div><span id="gpsState">Waiting</span><small>GPS accuracy</small></div>
+      </div>
+      <section class="route-planner" aria-label="Group route planner">
+        <div class="route-topline"><div><div class="eyebrow">LEADER ROUTE PLAN</div><h3>Plan the ride</h3><p>One shared route for the whole group</p></div><span id="routeSync" class="route-sync">NO ROUTE YET</span></div>
+        <div id="routeLeaderTools" class="route-fields">
+          <div class="map-pick-tools"><span>OR SELECT DIRECTLY ON MAP</span><div><button id="pickStartBtn" class="secondary small" type="button">＋ Pick Start on Map</button><button id="pickDestinationBtn" class="secondary small" type="button">⚑ Pick Destination</button></div><p>Choose a point above, then tap the map. You can drag either pin to fine-tune it.</p></div>
+          <label>Start point<div class="route-input-row"><input id="routeStart" placeholder="e.g. Bhayandar Station" autocomplete="off"><button id="useMyLocation" class="secondary small" type="button" title="Use current location">◎</button></div></label>
+          <label>Destination<input id="routeDestination" placeholder="e.g. Lonavala" autocomplete="off"></label>
+          <div class="route-action-row"><button id="swapRouteBtn" class="secondary small" type="button" title="Swap start and destination">⇅ Swap</button><button id="findRoutesBtn" type="button" class="route-find">Find routes <span>↗</span></button></div>
+          <p id="routeMessage" class="route-message" aria-live="polite">Choose a start and destination to compare routes.</p>
+        </div>
+        <div id="routeSummary" class="route-summary hidden"></div>
+        <div id="routeOptions" class="route-options"></div>
+      </section>
+      <div class="map-heading"><div><h3>Live map</h3><p>Tap a rider below to locate them</p></div><span class="live-dot">LIVE</span></div>
+      <label class="map-style-control">Map appearance<select id="mapStyle"><option value="dark">Premium Dark</option><option value="light">Clean Light</option><option value="satellite">Satellite</option><option value="terrain">Terrain</option></select></label>
+      <div id="map" aria-label="Live rider map"></div>
+      <div class="section-heading"><div><h3>Riders</h3><p id="riderSubtext">Live group positions</p></div><span class="count-chip" id="riderCountChip">0</span></div>
+      <ul id="riderList" class="rider-list"></ul>
+      <button id="chatToggle" class="chat-launch"><span class="chat-launch-icon">✉</span><span><strong>Group chat</strong><small>Message your ride group</small></span><span id="unreadCount" class="unread hidden">0</span><span class="chat-arrow">↗</span></button>
+      <button id="sosBtn" class="sos">SOS <span>Alert all ride members</span></button>
+      <div id="sosStatus" class="hidden" aria-live="assertive"></div>
+      <p class="hint">Keep this page open during the ride. Mobile browsers may pause GPS in the background or when the screen is locked.</p>
+      </section>
+      <section id="budgetTab" class="tab-content hidden">
+        <div class="budget-intro"><div class="eyebrow">EVERYONE STAYS IN THE LOOP</div><h3>Trip expenses</h3><p>Add fuel, food, stay, tolls or anything else. Tripora totals everything and splits the cost equally across current trip members.</p></div>
+        <div class="budget-stats"><div><small>Total spent</small><strong id="expenseTotal">₹0</strong></div><div><small>Per person</small><strong id="expensePerPerson">₹0</strong></div><div><small>People</small><strong id="expensePeople">0</strong></div></div>
+        <form id="expenseForm" class="expense-form">
+          <h4>Add an expense</h4>
+          <label>What was it for?<input id="expenseTitle" maxlength="60" placeholder="e.g. Petrol, Lunch, Hotel" required></label>
+          <div class="expense-fields"><label>Amount (₹)<input id="expenseAmount" type="number" min="1" max="10000000" step="0.01" inputmode="decimal" placeholder="e.g. 1200" required></label><label>Category<select id="expenseCategory"><option>Fuel</option><option>Food</option><option>Stay</option><option>Toll & Parking</option><option>Activities</option><option>Other</option></select></label></div>
+          <button id="addExpenseBtn" type="submit">＋ Add expense</button>
+          <p class="expense-note">For simple, fair splitting, each expense is split equally among everyone in this trip. The person adding it is recorded as the payer.</p>
+        </form>
+        <div class="expense-list-head"><h4>Expense history</h4><span id="expenseCount">0 items</span></div>
+        <div id="expenseList" class="expense-list"><p class="expense-empty">No expenses yet. Add your first shared trip cost.</p></div>
+      </section>
+
+    <section class="panel note"><strong>Safety note</strong><p>This is an early test version, not an emergency service. GPS can drift and location updates may be delayed by device settings, network coverage or browser background limits.</p></section>
+  </main>
+
+
+  <section id="adminPanel" class="admin-overlay hidden" aria-label="Tripora admin dashboard">
+    <div class="admin-card">
+      <div class="admin-head"><div><div class="eyebrow">OWNER CONTROL CENTER</div><h2>Tripora Admin</h2><p id="adminIdentity">Sign in with your Google account to continue.</p></div><button id="adminCloseBtn" class="icon-button" aria-label="Close admin">×</button></div>
+      <div id="adminSignedOut"><p>Admin access is restricted to the Google account configured during secure backend setup.</p><button id="adminLoginBtn" type="button">Continue with Google</button></div>
+      <div id="adminContent" class="hidden">
+        <div class="admin-stats"><div><small>Trips</small><strong id="adminTripCount">—</strong></div><div><small>Members</small><strong id="adminMemberCount">—</strong></div><div><small>Expenses</small><strong id="adminExpenseCount">—</strong></div></div>
+        <div class="admin-actions"><button id="adminRefreshBtn" class="secondary" type="button">↻ Refresh overview</button><button id="adminBackupBtn" class="secondary" type="button">↓ Export backup</button><button id="adminLogoutBtn" class="secondary" type="button">Sign out</button></div>
+        <h3>Trips and rides</h3><div id="adminTrips" class="admin-trip-list"><p>Load overview to view trips.</p></div>
+        <h3>Registered accounts</h3><div id="adminUsers" class="admin-trip-list"><p>Load overview to view users.</p></div>
+        <p class="admin-warning">Admin actions are processed by Firebase Cloud Functions. Do not share this account. Deleting a trip permanently removes its ride data.</p>
+      </div>
+      <p id="adminMessage" class="route-message" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="chatPanel" class="chat-panel hidden" aria-label="Group chat">
+    <div class="chat-header"><div><strong>Ride chat</strong><small id="chatGroupLabel">Group messages</small></div><button id="chatClose" class="icon-button" aria-label="Close chat">×</button></div>
+    <div id="chatMessages" class="chat-messages"><div class="chat-empty">Messages from your ride group will appear here.</div></div>
+    <form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="500" placeholder="Message your group…" autocomplete="off" aria-label="Chat message"><button id="chatSend" type="submit" aria-label="Send message">➤</button></form>
+    <p class="chat-footnote">Only members of this trip can read the group chat.</p>
+  </section>
+
+  <footer>Tripora · Plan together, travel better <span class="watermark">Developed by Yog</span></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

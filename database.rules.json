@@ -1,0 +1,55 @@
+{
+  "rules": {
+    "rides": {
+      "$rideId": {
+        "leaderUid": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists() && newData.val() == auth.uid",
+          ".validate": "newData.isString()"
+        },
+        "members": {
+          "$uid": {
+            ".read": "auth != null && auth.uid == $uid",
+            ".write": "auth != null && auth.uid == $uid && root.child('rides').child($rideId).child('leaderUid').exists()",
+            ".validate": "newData.hasChildren(['name', 'joinedAt']) && newData.child('name').isString() && newData.child('joinedAt').isNumber()"
+          }
+        },
+        "locations": {
+          ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['name', 'lat', 'lng', 'updatedAt']) && newData.child('name').isString() && newData.child('lat').isNumber() && newData.child('lng').isNumber()"
+          }
+        },
+        "sos": {
+          ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && root.child('rides').child($rideId).child('members').child(auth.uid).exists()"
+          }
+        },
+        "chat": {
+          ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+          "$messageId": {
+            ".write": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists() && newData.child('senderUid').val() == auth.uid",
+            ".validate": "newData.hasChildren(['senderUid', 'senderName', 'text', 'createdAt']) && newData.child('senderUid').isString() && newData.child('senderName').isString() && newData.child('text').isString() && newData.child('text').val().length <= 500 && newData.child('createdAt').isNumber()"
+          }
+        },
+        "route": {
+          ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rides').child($rideId).child('leaderUid').val() == auth.uid"
+        },
+        "trip": {
+          ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('rides').child($rideId).child('leaderUid').val() == auth.uid"
+        },
+        "expenses": {
+          ".read": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists()",
+          "$expenseId": {
+            ".write": "auth != null && root.child('rides').child($rideId).child('members').child(auth.uid).exists() && ((!data.exists() && newData.child('paidByUid').val() == auth.uid) || (data.exists() && data.child('paidByUid').val() == auth.uid && !newData.exists()))",
+            ".validate": "newData.hasChildren(['title','amount','category','paidByUid','paidByName','createdAt','peopleAtAdd']) && newData.child('title').isString() && newData.child('title').val().length <= 60 && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('category').isString() && newData.child('paidByUid').isString() && newData.child('paidByName').isString() && newData.child('createdAt').isNumber() && newData.child('peopleAtAdd').isNumber()"
+          }
+        }
+      }
+    }
+  }
+}

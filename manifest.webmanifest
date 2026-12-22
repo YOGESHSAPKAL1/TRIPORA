@@ -1,0 +1,9 @@
+{
+  "name": "Tripora — Plan. Ride. Split.",
+  "short_name": "Tripora",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c1218",
+  "theme_color": "#0c1218",
+  "description": "Plan group trips, track your ride and split shared expenses."
+}
